@@ -1,0 +1,45 @@
+user_id,name,department,job_title,status
+U001,Henrique Barros,PURCHASING,Buyer,active
+U002,Sofia Siqueira,PURCHASING,Buyer,active
+U003,Otávio Lacerda,PURCHASING,Purchasing Manager,active
+U004,Gabriela Farias,PURCHASING,Vendor Master Analyst,active
+U005,Juliana Cavalcanti,WAREHOUSE,Warehouse Clerk,active
+U006,Bruno Farias,WAREHOUSE,Warehouse Clerk,active
+U007,Natália Ramos,WAREHOUSE,Inventory Counter,active
+U008,Bruno Pacheco,WAREHOUSE,Inventory Controller,active
+U009,Igor Ramos,WAREHOUSE,Shipping Clerk,active
+U010,Leandro Vasconcelos,PRODUCTION,Production Planner,active
+U011,Ana Nogueira,PRODUCTION,Production Planner,active
+U012,Juliana Dantas,PRODUCTION,Shop Floor Operator,active
+U013,Sofia Medeiros,PRODUCTION,Shop Floor Operator,active
+U014,Natália Dantas,PRODUCTION,Process Engineer,active
+U015,Gustavo Guimarães,SALES,Sales Representative,active
+U016,Caio Freitas,SALES,Sales Representative,active
+U017,Rafael Cavalcanti,SALES,Pricing Analyst,active
+U018,Marcos Holanda,SALES,Customer Master Analyst,active
+U019,Gustavo Farias,FINANCE,Billing Analyst,active
+U020,Thiago Gouveia,FINANCE,AP Analyst,active
+U021,Mariana Esteves,FINANCE,Treasury Analyst,active
+U022,Camila Ramos,FINANCE,AR Analyst,active
+U023,Thiago Farias,FINANCE,Credit Analyst,active
+U024,Otávio Guimarães,FINANCE,GL Accountant,active
+U025,Gustavo Vasconcelos,FINANCE,Accounting Manager,active
+U026,Marcos Gouveia,FINANCE,Fixed Asset Analyst,active
+U027,Karina Gouveia,CONTROLLING,Cost Analyst,active
+U028,Caio Queiroz,CONTROLLING,Asset Master Analyst,active
+U029,Sofia Esteves,HR,HR Analyst,active
+U030,Karina Siqueira,HR,Payroll Analyst,active
+U031,Karina Teixeira,IT_ACCESS,Access Analyst,active
+U032,Otávio Carvalho,IT_ACCESS,Role Designer,active
+U033,Daniel Ramos,IT_BASIS,Basis Administrator,active
+U034,Camila Carvalho,IT_BASIS,ABAP Developer,active
+U901,Helena Vasconcelos,PURCHASING,Senior Buyer,active
+U902,Eduarda Queiroz,PRODUCTION,PCP Analyst,active
+U903,Wesley Queiroz,SALES,Sales Representative,active
+U904,Ricardo Monteiro,FINANCE,AP Supervisor,active
+U905,Marcos Medeiros,WAREHOUSE,Warehouse Supervisor,active
+U906,Rafael Lacerda,SALES,Sales Manager,active
+U907,Paula Tavares,IT_ACCESS,Access Lead,active
+U908,Juliana Monteiro,HR,HR Manager,active
+U909,Fernanda Ramos,FINANCE,Senior Accountant,active
+U910,Isabela Amorim,FINANCE,Former AP Analyst,inactive

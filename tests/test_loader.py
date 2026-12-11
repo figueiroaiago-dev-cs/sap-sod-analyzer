@@ -209,7 +209,7 @@ def _file_is_a_directory(tmp_path):
         (_non_utf8, "cannot read"),
         (_unterminated_quote, "invalid CSV"),
         (_extra_field, "unexpected extra"),
-        (_short_row, "status"),
+        (_short_row, "missing fields"),
         (_file_is_a_directory, "role_tcodes.csv"),
     ],
 )
@@ -238,3 +238,42 @@ def test_line_numbers_skip_blank_lines(tmp_path):
     with pytest.raises(InputError) as exc:
         load_access(tmp_path)
     assert str(exc.value).startswith("user_roles.csv:4:")
+
+
+NO_ACCESS_WARNING = "no analyzed user holds any transaction; check user_roles.csv and role_tcodes.csv"
+
+
+def test_warns_when_user_roles_is_header_only(tmp_path):
+    data = load_access(_write(tmp_path, ur=[]))
+    assert NO_ACCESS_WARNING in data.warnings
+
+
+def test_warns_when_all_assignments_belong_to_inactive_users(tmp_path):
+    data = load_access(_write(tmp_path, ur=[("U2", "R_AP")]))
+    assert NO_ACCESS_WARNING in data.warnings
+
+
+def test_no_access_warning_absent_for_normal_data(tmp_path):
+    data = load_access(_write(tmp_path))
+    assert NO_ACCESS_WARNING not in data.warnings
+
+
+def test_duplicate_header_column_is_an_error(tmp_path):
+    data = _write(tmp_path)
+    (data / "users.csv").write_text(
+        "user_id,name,department,job_title,status, status\nU1,Ana,X,Y,active,inactive\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(InputError, match=r"^users\.csv:1: duplicate column 'status'$"):
+        load_access(data)
+
+
+def test_short_row_is_reported_as_missing_fields(tmp_path):
+    data = _write(tmp_path)
+    (data / "users.csv").write_text(
+        "user_id,name,department,job_title,status\nU780,X\n", encoding="utf-8"
+    )
+    with pytest.raises(
+        InputError, match=r"^users\.csv:2: missing fields \(expected 5, got 2\)$"
+    ):
+        load_access(data)

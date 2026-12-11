@@ -98,6 +98,11 @@ def load_access(data_dir: Path, include_inactive: bool = False) -> AccessData:
             for tcode in role_tcodes[role_id]:
                 by_tcode.setdefault(tcode, set()).add(role_id)
         access[user_id] = {tcode: frozenset(ids) for tcode, ids in by_tcode.items()}
+    if users and not any(access.values()):
+        warnings.append(
+            "no analyzed user holds any transaction; "
+            f"check {USER_ROLES_FILE} and {ROLE_TCODES_FILE}"
+        )
     if roles_without_tcodes:
         warnings.append(
             f"roles assigned to users but absent from {ROLE_TCODES_FILE}: "
@@ -135,11 +140,21 @@ def _read_rows(path: Path, name: str, columns: tuple[str, ...]) -> list[Row]:
                     f"missing columns {', '.join(missing)} (found header '{found}'; "
                     "expected comma-separated)",
                 )
+            for position, column in enumerate(header):
+                if column in header[:position]:
+                    raise _error(name, 1, f"duplicate column '{column}'")
             reader.fieldnames = header
             for raw in reader:
                 if None in raw:
                     raise _error(name, reader.line_num, "unexpected extra fields in row")
+                present = [value for value in raw.values() if value is not None]
                 row = {column: (raw[column] or "").strip() for column in columns}
+                if len(present) < len(header) and any(value.strip() for value in present):
+                    raise _error(
+                        name,
+                        reader.line_num,
+                        f"missing fields (expected {len(header)}, got {len(present)})",
+                    )
                 if any(row.values()):
                     rows.append((reader.line_num, row))
     except (OSError, UnicodeDecodeError) as exc:

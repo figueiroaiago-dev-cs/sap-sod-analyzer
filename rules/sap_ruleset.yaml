@@ -20,7 +20,7 @@ functions:
   - {id: CREDIT_RELEASE, name: Release credit block, process: O2C, tcodes: [VKM1, VKM3]}
   - {id: PRICING_MAINT, name: Maintain prices and discounts, process: O2C, tcodes: [VK11, VK12]}
   - {id: BILLING, name: Create billing document, process: O2C, tcodes: [VF01, VF02]}
-  - {id: DELIVERY, name: Ship delivery, process: O2C, tcodes: [VL01N, VL02N]}
+  - {id: DELIVERY, name: Process outbound delivery, process: O2C, tcodes: [VL01N, VL02N]}
   - {id: INCOMING_PAYMENT, name: Clear incoming payment, process: O2C, tcodes: [F-28, F-32]}
   - {id: BILLING_CANCEL, name: Cancel billing document, process: O2C, tcodes: [VF11]}
 
@@ -41,7 +41,7 @@ functions:
   - {id: MRP_RUN, name: Run MRP and convert orders, process: PP, tcodes: [MD01, MD02, CO40]}
 
   # --- Finance and treasury (FI) ---
-  - {id: GL_MASTER, name: Maintain chart of accounts, process: FI, tcodes: [FS00]}
+  - {id: GL_MASTER, name: Maintain G/L accounts, process: FI, tcodes: [FS00]}
   - {id: GL_POSTING, name: Post general ledger entry, process: FI, tcodes: [FB50, F-02]}
   - {id: PERIOD_MAINT, name: Open and close posting periods, process: FI, tcodes: [OB52]}
   - {id: PARK_POST, name: Park document, process: FI, tcodes: [FV50]}

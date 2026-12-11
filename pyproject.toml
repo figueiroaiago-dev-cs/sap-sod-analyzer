@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sap-sod-analyzer"
+version = "0.1.0"
+description = "Detects segregation-of-duties conflicts in SAP access extracts."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Iago Figueirôa Soares" }]
+dependencies = ["PyYAML>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]

@@ -1,0 +1,141 @@
+version: 1
+
+functions:
+  # --- Procure-to-pay (P2P) ---
+  - {id: VENDOR_MAINT, name: Maintain vendor, process: P2P, tcodes: [XK01, XK02, FK01, FK02, BP]}
+  - {id: PAYMENT_RUN, name: Execute payment, process: P2P, tcodes: [F110, F-53]}
+  - {id: INVOICE_POST, name: Post vendor invoice, process: P2P, tcodes: [MIRO, FB60]}
+  - {id: PO_CREATE, name: Create purchase order, process: P2P, tcodes: [ME21N, ME22N]}
+  - {id: PO_RELEASE, name: Release purchase order, process: P2P, tcodes: [ME28, ME29N]}
+  - {id: GOODS_RECEIPT, name: Post goods receipt, process: P2P, tcodes: [MIGO]}
+  - {id: INVOICE_RELEASE, name: Release blocked invoice, process: P2P, tcodes: [MRBR]}
+  - {id: PR_CREATE, name: Create purchase requisition, process: P2P, tcodes: [ME51N, ME52N]}
+  - {id: PR_RELEASE, name: Release purchase requisition, process: P2P, tcodes: [ME54N]}
+  - {id: SERVICE_ENTRY, name: Accept service entry sheet, process: P2P, tcodes: [ML81N]}
+
+  # --- Order-to-cash (O2C) ---
+  - {id: CUSTOMER_MAINT, name: Maintain customer, process: O2C, tcodes: [XD01, XD02, FD01, FD02, BP]}
+  - {id: SO_CREATE, name: Create sales order, process: O2C, tcodes: [VA01, VA02]}
+  - {id: CREDIT_LIMIT, name: Maintain credit limit, process: O2C, tcodes: [FD32, UKM_BP]}
+  - {id: CREDIT_RELEASE, name: Release credit block, process: O2C, tcodes: [VKM1, VKM3]}
+  - {id: PRICING_MAINT, name: Maintain prices and discounts, process: O2C, tcodes: [VK11, VK12]}
+  - {id: BILLING, name: Create billing document, process: O2C, tcodes: [VF01, VF02]}
+  - {id: DELIVERY, name: Ship delivery, process: O2C, tcodes: [VL01N, VL02N]}
+  - {id: INCOMING_PAYMENT, name: Clear incoming payment, process: O2C, tcodes: [F-28, F-32]}
+  - {id: BILLING_CANCEL, name: Cancel billing document, process: O2C, tcodes: [VF11]}
+
+  # --- Inventory (INV) ---
+  - {id: INV_COUNT, name: Record inventory count, process: INV, tcodes: [MI01, MI04]}
+  - {id: INV_DIFF_POST, name: Post inventory differences, process: INV, tcodes: [MI07]}
+  - {id: STOCK_MOVE, name: Move stock, process: INV, tcodes: [MIGO, MB1A, MB1B, MB1C]}
+  - {id: MATERIAL_MASTER, name: Maintain material master, process: INV, tcodes: [MM01, MM02]}
+  - {id: MATERIAL_PRICE, name: Change material price, process: INV, tcodes: [MR21]}
+
+  # --- Production (PP) ---
+  - {id: BOM_MAINT, name: Maintain bill of materials, process: PP, tcodes: [CS01, CS02]}
+  - {id: PROD_CONFIRM, name: Confirm production, process: PP, tcodes: [CO11N, CO15]}
+  - {id: ROUTING_MAINT, name: Maintain routing, process: PP, tcodes: [CA01, CA02]}
+  - {id: PROD_ORDER_CREATE, name: Create production order, process: PP, tcodes: [CO01, CO02]}
+  - {id: ORDER_SETTLE, name: Settle production order, process: PP, tcodes: [KO88, CO88]}
+  - {id: STD_COSTING, name: Calculate standard cost, process: PP, tcodes: [CK11N, CK24]}
+  - {id: MRP_RUN, name: Run MRP and convert orders, process: PP, tcodes: [MD01, MD02, CO40]}
+
+  # --- Finance and treasury (FI) ---
+  - {id: GL_MASTER, name: Maintain chart of accounts, process: FI, tcodes: [FS00]}
+  - {id: GL_POSTING, name: Post general ledger entry, process: FI, tcodes: [FB50, F-02]}
+  - {id: PERIOD_MAINT, name: Open and close posting periods, process: FI, tcodes: [OB52]}
+  - {id: PARK_POST, name: Park document, process: FI, tcodes: [FV50]}
+  - {id: PARK_APPROVE, name: Approve parked document, process: FI, tcodes: [FBV0]}
+  - {id: BANK_MAINT, name: Maintain house banks, process: FI, tcodes: [FI01, FI12]}
+
+  # --- Fixed assets (AA) ---
+  - {id: ASSET_MASTER, name: Maintain asset master, process: AA, tcodes: [AS01, AS02]}
+  - {id: ASSET_ACQ, name: Post asset acquisition, process: AA, tcodes: [F-90, ABZON]}
+  - {id: ASSET_RETIRE, name: Retire asset, process: AA, tcodes: [ABAVN]}
+  - {id: DEPRECIATION, name: Run depreciation, process: AA, tcodes: [AFAB]}
+
+  # --- Payroll (HR) ---
+  - {id: HR_HIRE, name: Hire employee, process: HR, tcodes: [PA40]}
+  - {id: HR_MAINT, name: Maintain personal and bank data, process: HR, tcodes: [PA30]}
+  - {id: PAYROLL_RUN, name: Run payroll, process: HR, tcodes: [PC00_M99_CALC]}
+
+  # --- Access and system administration (IT) ---
+  - {id: USER_MAINT, name: Maintain users, process: IT, tcodes: [SU01, SU10]}
+  - {id: ROLE_MAINT, name: Maintain roles, process: IT, tcodes: [PFCG]}
+  - {id: DEVELOPMENT, name: Develop programs, process: IT, tcodes: [SE38, SE80]}
+  - {id: TRANSPORT, name: Transport to production, process: IT, tcodes: [STMS]}
+  - {id: AUDIT_LOG_CONFIG, name: Configure audit log, process: IT, tcodes: [SM19, RSAU_CONFIG]}
+  - {id: CLIENT_OPEN, name: Open client for changes, process: IT, tcodes: [SCC4]}
+  - {id: TABLE_EDIT, name: Edit tables directly, process: IT, tcodes: [SM30, SE16N]}
+
+rules:
+  # --- Procure-to-pay (P2P) ---
+  - {id: P2P-01, function_a: VENDOR_MAINT, function_b: PAYMENT_RUN, risk: critical, description: Ghost vendor gets paid}
+  - {id: P2P-02, function_a: VENDOR_MAINT, function_b: INVOICE_POST, risk: critical, description: Fictitious invoice for a vendor the user created}
+  - {id: P2P-03, function_a: VENDOR_MAINT, function_b: PO_CREATE, risk: high, description: Purchase steered to a chosen vendor}
+  - {id: P2P-04, function_a: PO_CREATE, function_b: PO_RELEASE, risk: critical, description: Bypass of approval authority}
+  - {id: P2P-05, function_a: PO_CREATE, function_b: GOODS_RECEIPT, risk: high, description: Receipt of goods that never arrived}
+  - {id: P2P-06, function_a: PO_CREATE, function_b: INVOICE_POST, risk: critical, description: Purchase and billing without review}
+  - {id: P2P-07, function_a: GOODS_RECEIPT, function_b: INVOICE_POST, risk: high, description: Bypass of the three-way match}
+  - {id: P2P-08, function_a: INVOICE_POST, function_b: PAYMENT_RUN, risk: critical, description: End-to-end improper payment}
+  - {id: P2P-09, function_a: INVOICE_POST, function_b: INVOICE_RELEASE, risk: high, description: Release of own price variance}
+  - {id: P2P-10, function_a: PR_CREATE, function_b: PR_RELEASE, risk: medium, description: Self-approval of demand}
+  - {id: P2P-11, function_a: PO_CREATE, function_b: SERVICE_ENTRY, risk: high, description: Service not rendered but accepted}
+
+  # --- Order-to-cash (O2C) ---
+  - {id: O2C-01, function_a: CUSTOMER_MAINT, function_b: SO_CREATE, risk: high, description: Sale to a fictitious customer}
+  - {id: O2C-02, function_a: CREDIT_LIMIT, function_b: SO_CREATE, risk: critical, description: Selling above the credit limit}
+  - {id: O2C-03, function_a: SO_CREATE, function_b: CREDIT_RELEASE, risk: critical, description: Self-release of a blocked sale}
+  - {id: O2C-04, function_a: PRICING_MAINT, function_b: SO_CREATE, risk: high, description: Improper discount}
+  - {id: O2C-05, function_a: SO_CREATE, function_b: BILLING, risk: high, description: Billing without review}
+  - {id: O2C-06, function_a: DELIVERY, function_b: BILLING, risk: medium, description: Goods shipped without a matching invoice}
+  - {id: O2C-07, function_a: BILLING, function_b: INCOMING_PAYMENT, risk: critical, description: Diversion of incoming payments}
+  - {id: O2C-08, function_a: CUSTOMER_MAINT, function_b: INCOMING_PAYMENT, risk: high, description: Concealment of customer default}
+  - {id: O2C-09, function_a: BILLING_CANCEL, function_b: INCOMING_PAYMENT, risk: critical, description: Collect payment then cancel the invoice}
+
+  # --- Inventory (INV) ---
+  - {id: INV-01, function_a: INV_COUNT, function_b: INV_DIFF_POST, risk: high, description: Adjusting one's own count}
+  - {id: INV-02, function_a: STOCK_MOVE, function_b: INV_DIFF_POST, risk: high, description: Covering up a material diversion}
+  - {id: INV-03, function_a: MATERIAL_MASTER, function_b: STOCK_MOVE, risk: medium, description: Changing unit or class to mask a stock balance}
+  - {id: INV-04, function_a: MATERIAL_PRICE, function_b: STOCK_MOVE, risk: high, description: Manipulation of inventory value}
+  - {id: INV-05, function_a: STOCK_MOVE, function_b: INVOICE_POST, risk: high, description: Receipt and invoicing by the same person}
+
+  # --- Production (PP) ---
+  - {id: PP-01, function_a: BOM_MAINT, function_b: PROD_CONFIRM, risk: high, description: Masking material consumption}
+  - {id: PP-02, function_a: ROUTING_MAINT, function_b: PROD_CONFIRM, risk: medium, description: Adjusting times to close a confirmation}
+  - {id: PP-03, function_a: PROD_ORDER_CREATE, function_b: PROD_CONFIRM, risk: medium, description: Fictitious production}
+  - {id: PP-04, function_a: PROD_CONFIRM, function_b: INV_DIFF_POST, risk: high, description: Hiding process loss}
+  - {id: PP-05, function_a: PROD_ORDER_CREATE, function_b: ORDER_SETTLE, risk: high, description: Distorting order cost}
+  - {id: PP-06, function_a: BOM_MAINT, function_b: STD_COSTING, risk: high, description: Manipulation of product cost}
+  - {id: PP-07, function_a: MRP_RUN, function_b: PO_CREATE, risk: medium, description: Generating demand and buying without validation}
+
+  # --- Finance and treasury (FI) ---
+  - {id: FI-01, function_a: GL_MASTER, function_b: GL_POSTING, risk: high, description: Account created to hide a posting}
+  - {id: FI-02, function_a: PERIOD_MAINT, function_b: GL_POSTING, risk: critical, description: Backdated posting into a closed period}
+  - {id: FI-03, function_a: PARK_POST, function_b: PARK_APPROVE, risk: high, description: Self-approval}
+  - {id: FI-04, function_a: BANK_MAINT, function_b: PAYMENT_RUN, risk: critical, description: Payment diverted to a changed bank account}
+  - {id: FI-05, function_a: GL_POSTING, function_b: PAYMENT_RUN, risk: high, description: Creating an obligation and paying it}
+
+  # --- Fixed assets (AA) ---
+  - {id: AA-01, function_a: ASSET_MASTER, function_b: ASSET_ACQ, risk: high, description: Fictitious asset}
+  - {id: AA-02, function_a: ASSET_MASTER, function_b: ASSET_RETIRE, risk: high, description: Improper retirement of an existing asset}
+  - {id: AA-03, function_a: ASSET_MASTER, function_b: DEPRECIATION, risk: medium, description: Manipulation of results}
+
+  # --- Payroll (HR) ---
+  - {id: HR-01, function_a: HR_HIRE, function_b: PAYROLL_RUN, risk: critical, description: Ghost employee}
+  - {id: HR-02, function_a: HR_MAINT, function_b: PAYROLL_RUN, risk: critical, description: Changing salary or bank account and paying}
+
+  # --- Access and system administration (IT) ---
+  - {id: IT-01, function_a: USER_MAINT, function_b: ROLE_MAINT, risk: critical, description: Create and grant any access}
+  - {id: IT-02, function_a: DEVELOPMENT, function_b: TRANSPORT, risk: critical, description: Unreviewed code in production}
+  - {id: IT-03, function_a: USER_MAINT, function_b: AUDIT_LOG_CONFIG, risk: high, description: Act and erase the trail}
+  - {id: IT-04, function_a: CLIENT_OPEN, function_b: TABLE_EDIT, risk: critical, description: Direct change in production}
+
+critical_access:
+  - {id: CA-01, name: Direct table maintenance, tcodes: [SE16N, SM30], risk: critical, allowed_departments: []}
+  - {id: CA-02, name: Execution of any program, tcodes: [SA38], risk: high, allowed_departments: [IT_BASIS]}
+  - {id: CA-03, name: Operating system commands, tcodes: [SM49], risk: critical, allowed_departments: [IT_BASIS]}
+  - {id: CA-04, name: Client opening, tcodes: [SCC4], risk: critical, allowed_departments: [IT_BASIS]}
+  - {id: CA-05, name: User maintenance, tcodes: [SU01, SU10], risk: high, allowed_departments: [IT_ACCESS]}
+  - {id: CA-06, name: Role maintenance, tcodes: [PFCG], risk: high, allowed_departments: [IT_ACCESS]}
+  - {id: CA-07, name: Opening of accounting periods, tcodes: [OB52], risk: high, allowed_departments: [FINANCE]}

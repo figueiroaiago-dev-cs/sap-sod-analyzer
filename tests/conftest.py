@@ -1,5 +1,6 @@
 """Shared test fixtures."""
 
+import csv
 from pathlib import Path
 
 import pytest
@@ -24,3 +25,23 @@ def mini_ruleset_path(tmp_path: Path) -> Path:
     path = tmp_path / "ruleset.yaml"
     path.write_text(MINI_RULESET_YAML, encoding="utf-8")
     return path
+
+
+def write_access_csvs(
+    dir: Path,
+    users: list[tuple],
+    user_roles: list[tuple],
+    role_tcodes: list[tuple],
+) -> Path:
+    """Write users.csv, user_roles.csv and role_tcodes.csv into ``dir`` and return it."""
+    files = {
+        "users.csv": (("user_id", "name", "department", "job_title", "status"), users),
+        "user_roles.csv": (("user_id", "role_id"), user_roles),
+        "role_tcodes.csv": (("role_id", "tcode"), role_tcodes),
+    }
+    for filename, (header, rows) in files.items():
+        with (dir / filename).open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle, lineterminator="\n")
+            writer.writerow(header)
+            writer.writerows(rows)
+    return dir

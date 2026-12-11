@@ -113,7 +113,7 @@ The tool reads three CSV files from the directory given in `--data`. All are UTF
 | `role_id` | A role |
 | `tcode` | A transaction code contained in that role |
 
-Transaction codes and department codes are compared with surrounding spaces removed and in upper case. Duplicate rows are ignored with a warning. A missing required column, a duplicate `user_id`, an invalid `status` or a `user_roles.csv` row for an unknown user is an input error. A role assigned to users but with no transactions, and an extract that yields no users or no role-to-transaction rows, produce a warning on stderr rather than an error.
+Transaction codes and department codes are compared with surrounding spaces removed and in upper case. Duplicate rows in `user_roles.csv` and `role_tcodes.csv` are ignored with a warning, while a duplicate `user_id` in `users.csv` is an error. A missing required column, a duplicate header column, a row with fewer fields than the header, an invalid `status` or a `user_roles.csv` row for an unknown user is also an input error. A role assigned to users but with no transactions, and an extract that yields no users or no role-to-transaction rows, and a run where no analyzed user holds any transaction (for example a header-only `user_roles.csv`), produce a warning on stderr rather than an error.
 
 ## Ruleset
 
@@ -133,7 +133,7 @@ rules:
     function_a: VENDOR_MAINT
     function_b: PAYMENT_RUN
     risk: critical          # critical | high | medium
-    description: Ghost vendor paid
+    description: Ghost vendor gets paid
 
 critical_access:
   - id: CA-01
@@ -168,6 +168,7 @@ The terminal summary has totals by risk level, totals by process, the ten users 
 With `--out findings.csv`, the tool writes one row per finding with these columns: `finding_type`, `user_id`, `department`, `rule_id`, `process`, `risk`, `function_a`, `tcodes_a`, `roles_a`, `function_b`, `tcodes_b`, `roles_b`, `description`. List values (transactions and roles) are separated by `;`. For critical access findings the function B columns are empty.
 
 - Spreadsheet formula neutralization: a cell whose text starts with `=`, `+`, `-`, `@`, a tab or a carriage return (ignoring leading spaces and line breaks) gets a leading apostrophe, so opening the file in a spreadsheet cannot run a formula (CWE-1236). Real transaction codes such as `F-53` are not changed.
+- Terminal output: control characters in values taken from the extracts (user IDs, departments, transaction codes, roles, names) are replaced with `?` in the summary, so a crafted value cannot send escape sequences to the terminal (CWE-150). The CSV export keeps the original values.
 - Input files are never overwritten: if `--out` points to the same file as the ruleset or any of the three CSV inputs (same resolved path, symbolic link or hard link), the tool writes nothing and exits with code 2.
 
 Findings are sorted by risk (critical first), then `user_id`, then `rule_id`, so the output is the same on every run.

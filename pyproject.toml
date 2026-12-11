@@ -11,6 +11,9 @@ license = { text = "MIT" }
 authors = [{ name = "Iago Figueirôa Soares" }]
 dependencies = ["PyYAML>=6"]
 
+[project.scripts]
+sod-analyzer = "sod_analyzer.cli:main"
+
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
 

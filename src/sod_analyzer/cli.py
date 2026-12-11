@@ -64,9 +64,9 @@ def _analyze(args: argparse.Namespace) -> int:
     for warning in data.warnings:
         print(f"warning: {warning}", file=sys.stderr)
     findings = analyze(data, ruleset)
-    print(summarize(findings, users_analyzed=len(data.users)), end="")
     if args.out is not None:
         write_csv(findings, args.out)
+    print(summarize(findings, users_analyzed=len(data.users)), end="")
     if args.fail_on != "none":
         limit = RISK_ORDER[args.fail_on]
         if any(RISK_ORDER[finding.risk] <= limit for finding in findings):

@@ -1,6 +1,7 @@
 """Tests for the terminal summary and CSV export."""
 
 import csv
+import unicodedata
 from dataclasses import fields, replace
 from pathlib import Path
 
@@ -204,3 +205,21 @@ def test_csv_leaves_normal_values_untouched(tmp_path):
     assert row["user_id"] == "U001"
     assert row["tcodes_a"] == "F-53;ME21N"
     assert row["description"] == "a = b"
+
+
+def test_summary_replaces_control_characters_from_extract_values():
+    hostile = make_finding(
+        user_id="U\x1b[2J1",
+        department="SALES\x1b]0;PWN\x07",
+        function_a="Create\rorder",
+        tcodes_a=("ME2\x001N",),
+    )
+    text = summarize([hostile], users_analyzed=1)
+    assert "SALES?]0;PWN?" in text
+    assert [c for c in text if c != "\n" and unicodedata.category(c) == "Cc"] == []
+
+
+def test_csv_export_keeps_control_characters_unchanged(tmp_path):
+    path = tmp_path / "out.csv"
+    write_csv([make_finding(department="SALES\x07")], path)
+    assert "SALES\x07" in path.read_text(encoding="utf-8")

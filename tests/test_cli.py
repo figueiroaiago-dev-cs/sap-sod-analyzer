@@ -70,10 +70,20 @@ def test_include_inactive_flag(capsys, tmp_path, mini_ruleset_path):
 def test_out_writes_csv(capsys, tmp_path, mini_ruleset_path):
     data = make_data(tmp_path, [active()], [("U001", "R_BUY"), ("U001", "R_AP")])
     out = tmp_path / "findings.csv"
-    run(capsys, *analyze_args(data, mini_ruleset_path, "--out", str(out)))
+    code, _ = run(capsys, *analyze_args(data, mini_ruleset_path, "--out", str(out)))
+    assert code == 1
     lines = out.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 2
     assert "P2P-06" in lines[1]
+
+
+def test_failed_out_write_prints_only_the_error(capsys, tmp_path, mini_ruleset_path):
+    data = make_data(tmp_path, [active()], [("U001", "R_BUY"), ("U001", "R_AP")])
+    out = tmp_path / "missing-dir" / "findings.csv"
+    code, cap = run(capsys, *analyze_args(data, mini_ruleset_path, "--out", str(out)))
+    assert code == 2
+    assert cap.out == ""
+    assert cap.err.count("error:") == 1
 
 
 def test_warnings_go_to_stderr(capsys, tmp_path, mini_ruleset_path):

@@ -116,7 +116,10 @@ def _read_yaml(path: Path, name: str) -> Any:
         problem = getattr(exc, "problem", None) or str(exc)
         raise InputError(f"{name}:{where or ' '}invalid YAML ({problem})") from exc
     except (ValueError, RecursionError) as exc:
-        raise InputError(f"{name}: invalid YAML ({exc.__class__.__name__})") from exc
+        reason = str(exc) if isinstance(exc, ValueError) else "maximum recursion depth exceeded"
+        raise InputError(
+            f"{name}: invalid YAML ({exc.__class__.__name__}: {reason})"
+        ) from exc
 
 
 def _mapping(item: Any, what: str, fail) -> dict:

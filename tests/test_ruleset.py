@@ -105,6 +105,12 @@ def test_yaml_constructor_errors_become_input_error(tmp_path, content):
         load_ruleset(write(tmp_path, content))
 
 
+def test_yaml_value_error_message_includes_the_reason(tmp_path):
+    content = "version: 1\nfunctions:\n  - {id: 2026-13-01, name: x, process: P2P, tcodes: [A]}\nrules: []\n"
+    with pytest.raises(InputError, match=r"invalid YAML \(ValueError: .*month"):
+        load_ruleset(write(tmp_path, content))
+
+
 def test_deeply_nested_yaml_reports_recursion_failure(tmp_path):
     content = "functions: " + "[" * 1000 + "]" * 1000 + "\n"
     with pytest.raises(InputError, match="(?i)recursion"):

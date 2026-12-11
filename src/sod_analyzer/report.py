@@ -1,8 +1,9 @@
 """Terminal summary and CSV export of findings."""
 
 import csv
+import unicodedata
 from collections import Counter
-from dataclasses import fields
+from dataclasses import fields, replace
 from pathlib import Path
 
 from sod_analyzer.models import RISK_ORDER, Finding
@@ -24,8 +25,25 @@ def _critical_line(finding: Finding) -> str:
     return f"  [{finding.rule_id}] {finding.user_id} ({finding.department}): {label}"
 
 
+def _printable(value: str) -> str:
+    """Replace control characters with ``?`` so values cannot drive the terminal (CWE-150)."""
+    return "".join("?" if unicodedata.category(c) == "Cc" else c for c in value)
+
+
+def _printable_finding(finding: Finding) -> Finding:
+    changes = {}
+    for field in fields(finding):
+        value = getattr(finding, field.name)
+        if isinstance(value, str):
+            changes[field.name] = _printable(value)
+        elif isinstance(value, tuple):
+            changes[field.name] = tuple(_printable(item) for item in value)
+    return replace(finding, **changes)
+
+
 def summarize(findings: list[Finding], users_analyzed: int) -> str:
-    """Build the terminal summary for ``findings``."""
+    """Build the terminal summary for ``findings``; control characters become ``?``."""
+    findings = [_printable_finding(f) for f in findings]
     by_risk = Counter(f.risk for f in findings)
     lines = [
         f"Users analyzed: {users_analyzed}",

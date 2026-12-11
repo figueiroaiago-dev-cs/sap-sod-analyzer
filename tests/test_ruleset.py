@@ -40,6 +40,8 @@ def _mutate(mutation: str) -> str:
         return y.replace("id: P2P-08,", "id: P2P-06,")
     if mutation == "rule references unknown function":
         return y.replace("function_b: PAYMENT_RUN", "function_b: NOPE")
+    if mutation == "duplicate critical_access id":
+        return y.replace("id: CA-05,", "id: CA-01,")
     if mutation == "risk: severe":
         return y.replace("risk: high, description: End", "risk: severe, description: End")
     if mutation == "function with tcodes: []":
@@ -54,6 +56,7 @@ def _mutate(mutation: str) -> str:
     [
         ("duplicate function id", "duplicate"),
         ("duplicate rule id", "duplicate"),
+        ("duplicate critical_access id", "duplicate"),
         ("rule references unknown function", "unknown function"),
         ("risk: severe", "risk"),
         ("function with tcodes: []", "no tcodes"),
@@ -95,11 +98,16 @@ def test_rejects_non_string_values(tmp_path, old, new):
     [
         "version: 1\nfunctions:\n  - {id: 2026-13-01, name: x, process: P2P, tcodes: [A]}\nrules: []\n",
         "version: 1\nfunctions: !!int abc\nrules: []\n",
-        "functions: " + "[" * 1000 + "\n",
     ],
 )
 def test_yaml_constructor_errors_become_input_error(tmp_path, content):
     with pytest.raises(InputError):
+        load_ruleset(write(tmp_path, content))
+
+
+def test_deeply_nested_yaml_reports_recursion_failure(tmp_path):
+    content = "functions: " + "[" * 1000 + "]" * 1000 + "\n"
+    with pytest.raises(InputError, match="(?i)recursion"):
         load_ruleset(write(tmp_path, content))
 
 
